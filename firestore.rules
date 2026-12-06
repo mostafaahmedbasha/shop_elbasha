@@ -34,7 +34,7 @@ service cloud.firestore {
         allow update, delete: if isBoss(s);
       }
       match /logs/{id} {
-        allow read: if isBoss(s) || (inShop(s) && mine());
+        allow read: if isOwner() || (inShop(s) && mine());
         allow create: if isBoss(s) || (inShop(s) && writingMine());
         allow update, delete: if isOwner();
       }

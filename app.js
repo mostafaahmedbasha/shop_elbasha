@@ -71,7 +71,7 @@ function openShop(id){
   stopData();SHOP=id;DB=fs.collection("shops").doc(id);mode="cloud";$("#gate").hidden=true;$$("dialog[open]").forEach(function(d){d.close()});
   ["products","sales","settings","logs"].forEach(function(col){
     var q=DB.collection(col);
-    if(!canManage()&&(col==="sales"||col==="logs"))q=q.where("uid","==",ME.uid);
+    if((col==="sales"&&!canManage())||(col==="logs"&&!isOwner()))q=q.where("uid","==",ME.uid);
     dataSubs.push(q.onSnapshot({includeMetadataChanges:true},function(snap){
       pend[col]=snap.metadata.hasPendingWrites;
       var o={};snap.docs.forEach(function(d){o[d.id]=d.data()});S[col]=o;loaded[col]=true;renderAll();
