@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null && request.auth.token.email_verified == true; }
+    function email() { return request.auth.token.email.lower(); }
+    // غيّر الإيميل ده لإيميلك
+    function isOwner() { return signed() && email() == "mostafaahmedbasha2007@gmail.com"; }
+    function memberPath() { return /databases/$(database)/documents/members/$(email()); }
+    function me() { return get(memberPath()).data; }
+    function shopOn(s) { return get(/databases/$(database)/documents/shops/$(s)).data.active == true; }
+    function inShop(s) { return isOwner() || (signed() && exists(memberPath()) && me().active == true && me().shop == s && shopOn(s)); }
+    function isBoss(s) { return isOwner() || (inShop(s) && me().role == "admin"); }
+    function mine() { return resource.data.uid == request.auth.uid; }
+    function writingMine() { return request.resource.data.uid == request.auth.uid; }
+    function only(f) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly([f]); }
+
+    match /members/{id} {
+      allow read: if isOwner() || (signed() && id == email());
+      allow write: if isOwner();
+    }
+    match /shops/{s} {
+      allow read: if isOwner() || (signed() && exists(memberPath()) && me().shop == s);
+      allow write: if isOwner();
+
+      match /settings/{id} { allow read: if inShop(s); allow write: if isBoss(s); }
+      match /products/{id} {
+        allow read: if inShop(s);
+        allow create, delete: if isBoss(s);
+        allow update: if isBoss(s) || (inShop(s) && only("qty"));
+      }
+      match /sales/{id} {
+        allow read: if isBoss(s) || (inShop(s) && mine());
+        allow create: if isBoss(s) || (inShop(s) && writingMine());
+        allow update, delete: if isBoss(s);
+      }
+      match /logs/{id} {
+        allow read: if isBoss(s) || (inShop(s) && mine());
+        allow create: if isBoss(s) || (inShop(s) && writingMine());
+        allow update, delete: if isOwner();
+      }
+    }
+    // منيو العملاء: قراءة للجميع، من غير سعر شراء أو كميات
+    match /public/{s} {
+      allow read: if shopOn(s);
+      allow write: if isBoss(s);
+      match /items/{id} {
+        allow read: if shopOn(s);
+        allow write: if isBoss(s);
+        allow update: if inShop(s) && only("available");
+      }
+    }
+  }
+}

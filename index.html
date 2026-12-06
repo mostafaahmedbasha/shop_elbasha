@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نظام المحل</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b6e62">
+<link rel="apple-touch-icon" href="images/icon-192.png">
+</head>
+<body>
+<div class="app" dir="rtl" lang="ar">
+<header>
+  <div class="gut">
+    <div class="hrow">
+      <input class="shop" id="shopName" type="text" aria-label="اسم المحل" value="اسم المحل" maxlength="40">
+      <div class="tools"><select id="shopPick" aria-label="المحل الحالي" style="width:auto" hidden></select><button class="btn sm" id="menuBtn" hidden>🔳 المنيو و QR</button><button class="btn sm" id="themeBtn">🌙 ليلي</button><button class="btn sm" id="colorBtn">🎨 الألوان</button><button class="btn sm" id="accBtn">👤 الحساب</button><button class="btn sm pri" id="installBtn" hidden>📲 تثبيت التطبيق</button></div>
+      <div class="status" id="status"><span class="dot slow"></span><span>جاري التحميل…</span></div>
+    </div>
+    <nav role="tablist" aria-label="أقسام النظام">
+      <button role="tab" data-view="cashier" aria-selected="true">الكاشير</button>
+      <button role="tab" data-view="inventory" aria-selected="false">المخزون</button>
+      <button role="tab" data-view="reports" aria-selected="false">التقارير</button>
+      <button role="tab" data-view="users" aria-selected="false" hidden>المستخدمين</button>
+    </nav>
+  </div>
+</header>
+
+<main class="gut">
+  <img class="cover" id="cover" src="images/cover.svg" alt="صورة المحل">
+  <!-- الكاشير -->
+  <section class="view" id="v-cashier">
+    <div class="grid2">
+      <div class="card">
+        <label for="q">امسح الباركود أو اكتب اسم الصنف ثم Enter</label>
+        <input id="q" type="search" autocomplete="off" placeholder="مثال: سكر">
+        <div class="chips" id="sug"></div>
+      </div>
+      <div class="stack">
+        <div class="receipt" id="receipt" hidden></div>
+        <div class="card">
+          <h2>الفاتورة الحالية</h2>
+          <div id="cart"></div>
+          <div class="tot">
+            <span>المجموع</span><span class="num" id="sub">0</span>
+            <label for="disc" style="margin:0;font-size:.95rem;color:var(--ink)">خصم</label><input id="disc" type="text" inputmode="decimal" placeholder="0">
+            <span>الإجمالي</span><span class="big num" id="total">0</span>
+            <label for="recv" style="margin:0;font-size:.95rem;color:var(--ink)">المدفوع</label><input id="recv" type="text" inputmode="decimal" placeholder="0">
+            <span>الباقي للعميل</span><span class="num" id="chg">—</span>
+          </div>
+          <div class="acts">
+            <button class="btn pri" id="pay" disabled>إتمام البيع</button>
+            <button class="btn" id="clear">مسح الفاتورة</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- المخزون -->
+  <section class="view" id="v-inventory" hidden>
+    <div class="card">
+      <h2 id="formTitle">إضافة صنف</h2>
+      <div class="form">
+        <div class="wide"><label for="pName">اسم الصنف</label><input id="pName" type="text" maxlength="60"></div>
+        <div><label for="pCode">الباركود (اختياري)</label><input id="pCode" type="text" inputmode="numeric" dir="ltr" maxlength="40"></div>
+        <div><label for="pPrice">سعر البيع</label><input id="pPrice" type="text" inputmode="decimal"></div>
+        <div><label for="pCost">سعر الشراء</label><input id="pCost" type="text" inputmode="decimal"></div>
+        <div><label for="pQty">الكمية بالمخزون</label><input id="pQty" type="text" inputmode="decimal"></div>
+        <div><label for="pMin">حد التنبيه</label><input id="pMin" type="text" inputmode="decimal" placeholder="5"></div>
+        <div class="wide"><label for="pImg">صورة المنتج</label><input id="pImg" type="file" accept="image/*"><div id="pPrevWrap" hidden><img class="preview" id="pPrev" alt=""><br><button class="btn sm danger" id="pImgDel" type="button">حذف الصورة</button></div></div>
+        <label class="wide"><input id="pShow" type="checkbox" checked> اعرضه في منيو العملاء</label>
+        <div id="inWrap" hidden><label for="pIn">كمية واردة (تُضاف للمخزون)</label><input id="pIn" type="text" inputmode="decimal"></div>
+      </div>
+      <div class="acts" style="margin-top:12px">
+        <button class="btn pri" id="saveP" style="flex:0 0 auto;font-size:1rem;padding:10px 22px">حفظ الصنف</button>
+        <button class="btn" id="cancelP" hidden>إلغاء التعديل</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="bar-row">
+        <div class="grow"><input id="invQ" type="search" placeholder="ابحث بالاسم أو الباركود" aria-label="بحث في المخزون"></div>
+        <div class="seg" role="group" aria-label="تصفية"><button id="fAll" aria-pressed="true">الكل</button><button id="fLow" aria-pressed="false">الناقص فقط</button></div>
+      </div>
+      <div class="hint" id="invSum"></div>
+      <div class="tw"><table><thead><tr><th>الصنف</th><th>سعر البيع</th><th>الشراء</th><th>الكمية</th><th>الحالة</th><th></th></tr></thead><tbody id="invBody"></tbody></table></div>
+      <div id="invEmpty"></div>
+    </div>
+  </section>
+
+  <!-- التقارير -->
+  <section class="view" id="v-reports" hidden>
+    <div class="bar-row">
+      <div class="seg" role="group" aria-label="الفترة" id="rangeSeg">
+        <button data-r="today" aria-pressed="true">اليوم</button>
+        <button data-r="7" aria-pressed="false">٧ أيام</button>
+        <button data-r="30" aria-pressed="false">٣٠ يوم</button>
+        <button data-r="all" aria-pressed="false">الكل</button>
+      </div>
+    </div>
+    <div id="whoWrap" class="sec" hidden><label for="who">عرض فواتير</label><select id="who"></select></div>
+    <div class="kpis sec" id="kpis"></div>
+    <div class="card"><h2 id="chartTitle">المبيعات</h2><div id="chart"></div></div>
+    <div class="two">
+      <div class="card"><h2>الأكثر مبيعًا</h2><div id="top"></div></div>
+      <div class="card"><h2>أصناف قاربت على النفاد</h2><div id="low"></div></div>
+    </div>
+    <div class="card sec"><h2>الفواتير (اضغط تعديل)</h2><div id="recent"></div></div>
+    <div class="card sec"><h2>إرسال فواتير الفترة المختارة</h2>
+      <div class="form"><div><label for="waNum">رقم واتساب بكود الدولة</label><input id="waNum" type="tel" dir="ltr" placeholder="2010xxxxxxxx"></div><div><label for="mail">الإيميل</label><input id="mail" type="email" dir="ltr"></div></div>
+      <div class="acts"><button class="btn" id="sendWa">واتساب (ملخص)</button><button class="btn" id="sendMail">إيميل (ملخص)</button><button class="btn pri" id="shareFile">إرسال ملف كل الفواتير</button></div>
+    </div>
+    <div class="card sec"><h2>سجل العمليات والنسخ الاحتياطي</h2>
+      <div class="acts" style="margin-top:0"><button class="btn" id="dlLog">تحميل سجل العمليات (Excel)</button><button class="btn" id="dlBackup">حفظ نسخة احتياطية</button><label class="btn" style="margin:0;color:var(--ink)">استرجاع نسخة<input id="upBackup" type="file" accept=".json" hidden></label></div>
+      <div id="logList"></div>
+    </div>
+  </section>
+  <section class="view" id="v-users" hidden>
+    <div class="card"><h2>المحلات</h2><label for="shName">اسم محل جديد</label><input id="shName" type="text" maxlength="40"><div class="acts"><button class="btn pri" id="shAdd">إضافة محل</button></div><div id="shList"></div></div>
+    <div class="card sec"><h2>إضافة مستخدم</h2>
+      <div class="form"><div><label for="uName">الاسم</label><input id="uName" type="text" maxlength="40"></div><div><label for="uMail">الإيميل</label><input id="uMail" type="email" dir="ltr"></div><div><label for="uShop">المحل</label><select id="uShop"></select></div><div><label for="uRole">الصلاحية</label><select id="uRole"><option value="cashier">كاشير</option><option value="admin">صاحب محل (أدمن)</option></select></div></div>
+      <div class="acts"><button class="btn pri" id="uAdd">إضافة / تحديث</button></div></div>
+    <div class="card sec"><h2>المستخدمين</h2><div id="uList"></div></div>
+  </section>
+</main>
+<dialog id="colorDlg"><h2>لوحة الألوان</h2><div class="colors">
+  <label for="c-accent">اللون الأساسي</label><input type="color" id="c-accent" data-c="accent">
+  <label for="c-bg">الخلفية</label><input type="color" id="c-bg" data-c="bg">
+  <label for="c-surface">الكروت</label><input type="color" id="c-surface" data-c="surface">
+  <label for="c-ink">النص</label><input type="color" id="c-ink" data-c="ink"></div>
+  <div class="sec"><label for="coverUrl">صورة الواجهة: رابط خارجي</label><input id="coverUrl" type="url" dir="ltr" placeholder="https://..."><label for="coverFile" class="sec">أو ارفعها من الجهاز</label><input id="coverFile" type="file" accept="image/*"></div>
+  <div class="acts"><button class="btn" id="resetColors">الألوان الأصلية</button><button class="btn" id="resetCover">الصورة الأصلية</button><button class="btn pri" data-close>تم</button></div></dialog>
+<dialog id="accDlg"><h2>الحساب والمزامنة</h2><p class="hint" id="accInfo"></p>
+  <div class="acts"><button class="btn danger" id="logout" hidden>تسجيل خروج</button><button class="btn" data-close>إغلاق</button></div></dialog>
+<dialog id="editDlg"><h2 id="eTitle"></h2><div class="erow hint"><span>الصنف</span><span>الكمية</span><span>السعر</span><span></span></div><div id="eRows"></div>
+  <label for="eAdd">إضافة صنف للفاتورة</label><select id="eAdd"></select>
+  <div class="form sec"><div><label for="eDisc">الخصم</label><input class="fld" id="eDisc" inputmode="decimal"></div><div><label for="ePaid">المدفوع</label><input class="fld" id="ePaid" inputmode="decimal"></div></div>
+  <p><b id="eTotal"></b></p><div class="acts"><button class="btn pri" id="eSave">حفظ التعديل</button><button class="btn danger" id="eDel">حذف الفاتورة</button><button class="btn" data-close>إلغاء</button></div></dialog>
+<div id="gate" hidden><div class="card">
+  <img src="images/icon-192.png" alt="" width="72" height="72"><h2>تسجيل الدخول</h2><p class="hint" id="gMsg"></p>
+  <div id="gForm"><label for="aMail">الإيميل</label><input id="aMail" type="email" dir="ltr" autocomplete="username"><label for="aPass" class="sec">كلمة السر</label><input id="aPass" type="password" dir="ltr" autocomplete="current-password">
+  <div class="acts"><button class="btn pri" id="login">دخول</button><button class="btn" id="signup">أول مرة: إنشاء حساب</button></div><button class="btn sm sec" id="resetPass">نسيت كلمة السر</button></div>
+  <button class="btn sec" id="gOut" hidden>تسجيل خروج</button></div></div>
+<dialog id="menuDlg" style="text-align:center"><h2 id="qrName"></h2><div id="qr" style="background:#fff;padding:16px;display:inline-block;color:#000"></div><p><a id="menuLink" target="_blank" rel="noopener" dir="ltr" style="word-break:break-all;color:var(--accent)"></a></p><div class="acts"><button class="btn pri" id="qrSave">تحميل الكود</button><button class="btn" id="qrCopy">نسخ الرابط</button><button class="btn" data-close>إغلاق</button></div></dialog>
+<div id="toast" role="status" aria-live="polite"><span></span></div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
